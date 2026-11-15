@@ -10,15 +10,15 @@
 #define T 600
 #define S 1
 
-char *bg_eng[8] = {
-    "BLACK", "BLUE", "GREEN", "CYAN",
-    "RED", "MAGENTA", "BROWN", "LIGHTGRAY"};
-
-char *fg_rus[16] = {
+char *bg_rus[8] = {
     "—…›‰", "‘ˆˆ‰", "‡…‹…›‰", "ƒ‹“‰",
-    "Š€‘›‰", "”ˆ‹…’‚›‰", "Šˆ—…‚›‰", "‘‚…’‹-‘…›‰",
-    "’…Œ-‘…›‰", "ŸŠ-‘ˆˆ‰", "ŸŠ-‡…‹…›‰", "ŸŠ-ƒ‹“‰",
-    "ŸŠ-Š€‘›‰", "ŸŠ-”ˆ‹…’‚›‰", "†…‹’›‰", "…‹›‰"};
+    "Š€‘›‰", "”ˆ‹…’‚›‰", "Šˆ—…‚›‰", "‘‚…’‹-‘…›‰"};
+
+char *fg_eng[16] = {
+    "BLACK", "BLUE", "GREEN", "CYAN",
+    "RED", "MAGENTA", "BROWN", "LIGHTGRAY",
+    "DARKGRAY", "LIGHTBLUE", "LIGHTGREEN", "LIGHTCYAN",
+    "LIGHTRED", "LIGHTMAGENTA", "YELLOW", "WHITE"};
 
 void scroll_down(int x1, int y1, int x2, int y2, int lines, int attr)
 {
@@ -50,10 +50,8 @@ int main(void)
             textcolor(fg);
             gotoxy(1, 1);
             clreol();
-            cprintf("Background: %s", bg_eng[bg]);
+            cprintf("”®­: %s Symbol: %s", bg_rus[bg], fg_eng[fg]);
             gotoxy(1, 2);
-            clreol();
-            cprintf("‘¨¬¢®«: %s", fg_rus[fg]);
         }
 
     for (i = 0;; i++)
@@ -69,10 +67,9 @@ int main(void)
         textcolor(fg);
         gotoxy(1, 1);
         clreol();
-        cprintf("‘®®¡é¥­¨¥ N%d", i);
         gotoxy(1, 2);
         clreol();
-        cprintf("%s / %s", bg_eng[bg], fg_rus[fg]);
+        cprintf("%s / %s", bg_rus[bg], fg_eng[fg]);
     }
 
     getch();
