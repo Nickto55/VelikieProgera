@@ -1,0 +1,12 @@
+
+ Volume in drive D is DDRIVE
+ Directory of D:\
+
+BUILD    BAT                     204 30.11.2026  8:34
+DIR      TXT                       0 30.11.2026  8:40
+INPUT    BIN                       7 30.11.2026  8:34
+OPTION~1 CPP                   1 774 30.11.2026  8:34
+OPTION~2 CPP                   2 642 30.11.2026  8:34
+TCC      LOG                     286 30.11.2026  8:34
+                6 file(s)                 4 913 bytes
+                0 dir(s)            262 144 000 bytes free

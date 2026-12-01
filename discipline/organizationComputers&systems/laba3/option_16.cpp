@@ -32,7 +32,7 @@ int main(void)
 
     initgraph(&gd, &gm, "");
     errcode = graphresult();
-    if (errcode != grOk)
+    if (errcode != grOk) 
     {
         printf("Graphics error: %s\n", grapherrormsg(errcode));
         return 1;
@@ -70,7 +70,7 @@ int main(void)
         sprintf(buf, "%.2f", x);
         outtextxy((int)to_px(x) - 14, PB + 8, buf);
     }
-    /* засечка в начале интервала (pi/2) */
+
     line((int)to_px(X0), PT, (int)to_px(X0), PT - 5);
     sprintf(buf, "%.2f", X0);
     outtextxy((int)to_px(X0) - 14, PT - 14, buf);
@@ -87,7 +87,7 @@ int main(void)
 
     setcolor(LIGHTGREEN);
     moveto((int)to_px(X0), (int)to_py(f(X0)));
-    step = (X1 - X0) / (PR - PL);     /* один шаг на пиксель */
+    step = (X1 - X0) / (PR - PL);     
     for (x = X0 + step; x <= X1; x += step)
         lineto((int)to_px(x), (int)to_py(f(x)));
 

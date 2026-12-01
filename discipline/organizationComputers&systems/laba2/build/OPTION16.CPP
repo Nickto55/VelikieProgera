@@ -2,8 +2,8 @@
 #include <dos.h>
 #include <stdio.h>
 
-#define X1 25
-#define Y1 12
+#define X1 1
+#define Y1 1
 #define X2 55
 #define Y2 23
 

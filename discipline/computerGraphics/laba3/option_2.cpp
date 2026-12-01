@@ -18,7 +18,6 @@ Pixmap backBuffer;
 int screenWidth = 800;
 int screenHeight = 600;
 
-// Функция для установки пикселя
 void SetPixel(int x, int y, unsigned long color) {
     if (x >= 0 && x < screenWidth && y >= 0 && y < screenHeight) {
         XSetForeground(display, gc, color);
@@ -26,12 +25,10 @@ void SetPixel(int x, int y, unsigned long color) {
     }
 }
 
-// RGB макрос для создания цвета
 unsigned long RGB(int r, int g, int b) {
     return ((unsigned long)(r & 0xFF) << 16) | ((unsigned long)(g & 0xFF) << 8) | (b & 0xFF);
 }
 
-// Функция для умножения матриц
 void multi_mass(double *out, double *m1, int size1[], double *m2, int size2[]) {
     for (int i = 0; i < size1[0]; i++) {
         for (int j = 0; j < size2[1]; j++) {
@@ -43,19 +40,16 @@ void multi_mass(double *out, double *m1, int size1[], double *m2, int size2[]) {
     }
 }
 
-// Функция для копирования одной матрицы в другую
 void copy_matrix(double *m1, double *m2, int size[]) {
     for (int i = 0; i < (size[0] * size[1]); i++)
         m1[i] = m2[i];
 }
 
-// Функция для округления элементов матрицы
 void round_mat(double *m1, int size[]) {
     for (int i = 0; i < (size[0] * size[1]); i++)
         m1[i] = round(m1[i]);
 }
 
-// Функция для нормализации матрицы (однородные координаты)
 void normirovka(double *mass, int size[]) {
     for (int i = 0; i < size[0]; i++) {
         if (mass[i * size[1] + 2] == 0)
