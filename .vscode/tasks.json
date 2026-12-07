@@ -18,10 +18,7 @@
             "problemMatcher": [
                 "$gcc"
             ],
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
+            "group": "build",
             "detail": "Задача создана отладчиком."
         },
         {
@@ -30,6 +27,7 @@
             "command": "C:\\Users\\truni\\AppData\\Local\\Programs\\WinLibs\\mingw64\\bin\\g++.exe",
             "args": [
                 "-fdiagnostics-color=always",
+                "-std=c++17",
                 "-g",
                 "${file}",
                 "-o",
@@ -41,8 +39,11 @@
             "problemMatcher": [
                 "$gcc"
             ],
-            "group": "build",
-            "detail": "compiler: C:\\Users\\truni\\AppData\\Local\\Programs\\WinLibs\\mingw64\\bin\\g++.exe"
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "Build the active C++ file with MinGW."
         }
     ],
     "version": "2.0.0"

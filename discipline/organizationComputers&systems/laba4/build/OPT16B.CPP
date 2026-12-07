@@ -35,7 +35,8 @@ int my_getkey(void)
 }
 
 /* Запись кода клавиши в буфер клавиатуры (INT 16h, AH=05h).
- * Используется только для автоматического тестирования.      */
+ * Демонстрирует имитацию нажатия клавиш без физического нажатия
+ * (см. п. 4.1 методических указаний).                         */
 void push_key(unsigned char scan, unsigned char ascii)
 {
     union REGS r;
@@ -84,7 +85,7 @@ int main(void)
         textcolor(YELLOW);
         putch('*');
 
-        { static unsigned short tkeys[] = {0x185, 0x186, 0x186, 0x01B}; static int ti = 0; c = tkeys[ti++]; }
+        c = my_getkey();
 
         gotoxy(x, y);
         putch(' ');                 /* стереть символ с прежнего места */
@@ -99,5 +100,5 @@ int main(void)
 
     textattr(0x07);
     clrscr();
-    { FILE *df = fopen("RESULT.TXT", "w"); fprintf(df, "int16: x=%d\n", x); fclose(df); } return 0;
+    return 0;
 }

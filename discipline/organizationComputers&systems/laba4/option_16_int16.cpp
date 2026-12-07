@@ -1,15 +1,7 @@
-/*
- *  Лабораторная работа N 4, вариант 16. Часть 2.
- *  Клавиатура IBM PC. Управление перемещением символа "*"
- *  в окне (25,12)-(55,23). Движение пошаговое:
- *  F11 - влево, F12 - вправо, Esc - выход.
- *  Стандартные функции ввода заменены собственными,
- *  работающими через прерывание INT 16h BIOS (AH=00h).
- */
-
-#include <conio.h>
 #include <stdio.h>
-#include <dos.h>
+#include <stdlib.h>
+#include <conio.h>
+#include <windows.h>
 
 #define X1 25
 #define Y1 12
@@ -17,78 +9,117 @@
 #define Y2 23
 
 #define KEY_ESC 27
-#define KEY_F11 0x85        /* расширенный скэн-код F11 */
-#define KEY_F12 0x86        /* расширенный скэн-код F12 */
+#define KEY_F11 0x85        //F11
+#define KEY_F12 0x86        //F12
 
-/* Собственная функция ввода клавиши через прерывание 16h BIOS.
- * Возвращает ASCII-код клавиши (Esc = 27) либо расширенный код,
- * помеченный флагом 0x100 (F11 = 0x185, F12 = 0x186).        */
-int my_getkey(void)
+static HANDLE console_output(void)
 {
-    union REGS r;
-
-    r.h.ah = 0x00;              /* чтение с ожиданием из буфера клавиатуры */
-    int86(0x16, &r, &r);
-    if (r.h.al == 0)            /* нажата не-ASCII клавиша */
-        return 0x100 | r.h.ah;  /* AH = расширенный скэн-код */
-    return r.h.al;              /* AL = ASCII-код */
+    return GetStdHandle(STD_OUTPUT_HANDLE);
 }
 
-/* Запись кода клавиши в буфер клавиатуры (INT 16h, AH=05h).
- * Демонстрирует имитацию нажатия клавиш без физического нажатия
- * (см. п. 4.1 методических указаний).                         */
-void push_key(unsigned char scan, unsigned char ascii)
+static void report_console_error(const char *operation)
 {
-    union REGS r;
+    fprintf(stderr, "%s failed (Windows error %lu)\n", operation,
+            (unsigned long)GetLastError());
+    exit(EXIT_FAILURE);
+}
 
-    r.h.ah = 0x05;
-    r.h.ch = scan;
-    r.h.cl = ascii;
-    int86(0x16, &r, &r);
+static void set_cursor_position(int x, int y)
+{
+    COORD position;
+    position.X = (SHORT)(x - 1);
+    position.Y = (SHORT)(y - 1);
+    if (!SetConsoleCursorPosition(console_output(), position))
+        report_console_error("SetConsoleCursorPosition");
+}
+
+static void set_text_attribute(WORD attribute)
+{
+    if (!SetConsoleTextAttribute(console_output(), attribute))
+        report_console_error("SetConsoleTextAttribute");
+}
+
+static void clear_screen(void)
+{
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    DWORD cells;
+    DWORD written;
+    COORD origin = { 0, 0 };
+    HANDLE output = console_output();
+
+    if (!GetConsoleScreenBufferInfo(output, &info))
+        report_console_error("GetConsoleScreenBufferInfo");
+    cells = (DWORD)info.dwSize.X * (DWORD)info.dwSize.Y;
+    if (!FillConsoleOutputCharacterA(output, ' ', cells, origin, &written))
+        report_console_error("FillConsoleOutputCharacterA");
+    if (!FillConsoleOutputAttribute(output, 0x07, cells, origin, &written))
+        report_console_error("FillConsoleOutputAttribute");
+    if (!SetConsoleCursorPosition(output, origin))
+        report_console_error("SetConsoleCursorPosition");
+}
+
+static void put_at(int x, int y, char character)
+{
+    DWORD written;
+
+    set_cursor_position(x, y);
+    if (!WriteConsoleA(console_output(), &character, 1, &written, NULL))
+        report_console_error("WriteConsoleA");
+}
+
+int my_getkey(void)
+{
+    int key = _getch();
+
+    if (key == 0 || key == 0xE0)
+        return 0x100 | _getch();
+    return key;
 }
 
 void draw_frame(void)
 {
     int x, y;
 
-    textattr(0x07);
-    clrscr();
+    set_text_attribute(0x07);
+    clear_screen();
     for (x = X1 + 1; x < X2; x++)
     {
-        gotoxy(x, Y1); putch('-');
-        gotoxy(x, Y2); putch('-');
+        put_at(x, Y1, '-');
+        put_at(x, Y2, '-');
     }
     for (y = Y1 + 1; y < Y2; y++)
     {
-        gotoxy(X1, y); putch('|');
-        gotoxy(X2, y); putch('|');
+        put_at(X1, y, '|');
+        put_at(X2, y, '|');
     }
-    gotoxy(X1, Y1); putch('+');
-    gotoxy(X2, Y1); putch('+');
-    gotoxy(X1, Y2); putch('+');
-    gotoxy(X2, Y2); putch('+');
-    gotoxy(X1, Y2 + 2);
-    cprintf("F11 - влево, F12 - вправо, Esc - выход");
+    put_at(X1, Y1, '+');
+    put_at(X2, Y1, '+');
+    put_at(X1, Y2, '+');
+    put_at(X2, Y2, '+');
+    set_cursor_position(X1, Y2 + 2);
+    printf("F11 - влево, F12 - вправо, Esc - выход");
+    fflush(stdout);
 }
 
 int main(void)
 {
     int x, y, c;
 
+    if (!SetConsoleOutputCP(CP_UTF8))
+        report_console_error("SetConsoleOutputCP");
     draw_frame();
-    x = (X1 + X2) / 2;      /* символ в центре окна */
+    x = (X1 + X2) / 2;
     y = (Y1 + Y2) / 2;
 
     for (;;)
     {
-        gotoxy(x, y);
-        textcolor(YELLOW);
-        putch('*');
+        set_text_attribute(FOREGROUND_RED | FOREGROUND_GREEN |
+                           FOREGROUND_INTENSITY);
+        put_at(x, y, '*');
 
         c = my_getkey();
 
-        gotoxy(x, y);
-        putch(' ');                 /* стереть символ с прежнего места */
+        put_at(x, y, ' ');
 
         if (c == KEY_ESC)
             break;
@@ -98,7 +129,7 @@ int main(void)
             x++;
     }
 
-    textattr(0x07);
-    clrscr();
+    set_text_attribute(0x07);
+    clear_screen();
     return 0;
 }

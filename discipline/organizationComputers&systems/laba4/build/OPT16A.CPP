@@ -73,5 +73,5 @@ int main(void)
 
     textattr(0x07);
     clrscr();
-    { FILE *df = fopen("RESULT.TXT", "w"); fprintf(df, "std: x=%d\n", x); fclose(df); } return 0;
+    return 0;
 }
